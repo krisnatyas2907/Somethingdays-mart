@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Somethingdays - Elegant Fashion Accessories</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        maroon: {
+                            50: '#FFF5F5', 100: '#FDE8E8', 200: '#FBBFC0',
+                            300: '#F09090', 400: '#E04E4E', 500: '#B91C1C',
+                            600: '#8B1A1A', 700: '#6B0F1A', 800: '#4A0A10',
+                            900: '#2D0508', 950: '#180305',
+                        },
+                        gold: { DEFAULT: '#D4AF37', light: '#E8C84A', dark: '#B8960F' },
+                        cream: { DEFAULT: '#FFF8F0', dark: '#F5EDE0' },
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Poppins', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: #fff; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #6B0F1A; border-radius: 3px; }
+
+        /* Leopard Pattern */
+        .leopard-section {
+            position: relative;
+            overflow: hidden;
+        }
+        .leopard-overlay {
+            position: absolute; inset: 0;
+            background: rgba(15, 3, 3, 0.82);
+            z-index: 2;
+        }
+        .leopard-canvas {
+            position: absolute; inset: 0;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        /* Hero content float animation */
+        .hero-float {
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+        }
+
+        /* Product card rectangular */
+        .product-card {
+            border-radius: 16px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(107, 15, 26, 0.4);
+        }
+        .product-img-wrapper {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 3px solid #D4AF37;
+            transition: all 0.3s ease;
+        }
+        .product-card:hover .product-img-wrapper {
+            border-color: #E8C84A;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            transition: transform 0.3s ease;
+        }
+        .sidebar-link {
+            transition: all 0.3s ease;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: linear-gradient(90deg, rgba(212,175,55,0.15), transparent);
+            border-left-color: #D4AF37;
+            color: #D4AF37;
+        }
+
+        /* Cart badge */
+        .cart-badge {
+            animation: pulse-badge 1.5s infinite;
+        }
+        @keyframes pulse-badge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Banner carousel */
+        .carousel-track {
+            transition: transform 0.5s ease;
+        }
+
+        /* Search dropdown */
+        .search-dropdown {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+        .search-dropdown.active {
+            max-height: 300px;
+            opacity: 1;
+        }
+
+        /* Section animated entrance */
+        .section-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        .section-animate.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Payment option */
+        .payment-option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .payment-option:hover {
+            transform: translateY(-2px);
+        }
+        .payment-option.selected {
+            border-color: #D4AF37 !important;
+            background: rgba(212,175,55,0.1) !important;
+            box-shadow: 0 0 15px rgba(212,175,55,0.2);
+        }
+
+        /* Shipping option */
+        .shipping-option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .shipping-option.selected {
+            border-color: #D4AF37 !important;
+            background: rgba(212,175,55,0.1) !important;
+        }
+
+        /* Color swatch */
+        .color-swatch {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .color-swatch:hover, .color-swatch.selected {
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(212,175,55,0.5);
+        }
+
+        /* Toast notification */
+        .toast {
+            animation: slideInRight 0.4s ease, fadeOut 0.4s ease 2s forwards;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; pointer-events: none; }
+        }
+
+        /* Cart modal */
+        .cart-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .cart-panel {
+            transition: transform 0.3s ease;
+        }
+
+        /* Shimmer effect */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .gold-shimmer {
+            background: linear-gradient(90deg, #D4AF37 0%, #E8C84A 25%, #FFF 50%, #E8C84A 75%, #D4AF37 100%);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+
+        /* Mobile bottom nav */
+        @media (max-width: 768px) {
+            .product-card {
+                border-radius: 12px;
+            }
+        }
+
+        /* Overlay for mobile menu */
+        .mobile-overlay {
+            transition: opacity 0.3s ease;
+        }
+
+        /* Recommendation card hover */
+        .reco-card {
+            transition: all 0.3s ease;
+        }
+        .reco-card:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="font-body bg-black text-white min-h-screen">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar fixed top-0 left-0 h-full w-64 bg-gradient-to-b from-maroon-950 to-black border-r border-maroon-800/50 z-50 transform -translate-x-full lg:translate-x-0">
+        <div class="p-6 border-b border-maroon-800/30">
+            <h2 class="font-display text-2xl font-bold gold-shimmer">Somethingdays</h2>
+            <p class="text-xs text-maroon-300 mt-1">Elegant Accessories</p>
+        </div>
+        <nav class="p-4 space-y-1">
+            <a href="#beranda" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg border-l-2 border-transparent text-gray-300 hover:text-gold" data-section="beranda">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span>Beranda</span>
+            </a>
+            <a href="#rekomendasi" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg border-l-2 border-transparent text-gray-300 hover:text-gold" data-section="rekomendasi">
+                <i data-lucide="star" class="w-5 h-5"></i>
+                <span>Rekomendasi</span>
+            </a>
+            <a href="#katalog" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg border-l-2 border-transparent text-gray-300 hover:text-gold" data-section="katalog">
+                <i data-lucide="grid-3x3" class="w-5 h-5"></i>
+                <span>Katalog</span>
+            </a>
+            <a href="#pemesanan" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg border-l-2 border-transparent text-gray-300 hover:text-gold" data-section="pemesanan">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                <span>Pemesanan</span>
+            </a>
+            <a href="#kontak" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg border-l-2 border-transparent text-gray-300 hover:text-gold" data-section="kontak">
+                <i data-lucide="phone" class="w-5 h-5"></i>
+                <span>Kontak</span>
+            </a>
+        </nav>
+        <div class="absolute bottom-6 left-6 right-6">
+            <div class="border-t border-maroon-800/30 pt-4">
+                <p class="text-xs text-maroon-400 text-center">© 2024 Somethingdays</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="mobile-overlay fixed inset-0 bg-black/60 z-40 hidden opacity-0 lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="lg:ml-64 min-h-screen">
+        <!-- Top Bar -->
+        <header class="sticky top-0 z-30 bg-black/90 backdrop-blur-md border-b border-maroon-800/30">
+            <div class="flex items-center justify-between px-4 py-3 lg:px-6">
+                <!-- Mobile menu button -->
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-maroon-900/50 hover:bg-maroon-800 transition">
+                    <i data-lucide="menu" class="w-5 h-5 text-gold"></i>
+                </button>
+
+                <!-- Logo mobile -->
+                <h1 class="font-display text-lg font-bold gold-shimmer lg:hidden">Somethingdays</h1>
+
+                <!-- Search Bar -->
+                <div class="relative flex-1 max-w-md mx-4" id="search-container">
+                    <div class="flex items-center bg-maroon-950/60 border border-maroon-800/40 rounded-full px-4 py-2 focus-within:border-gold/50 transition">
+                        <i data-lucide="search" class="w-4 h-4 text-maroon-400 mr-2"></i>
+                        <input type="text" id="search-input" placeholder="Cari produk..." 
+                            class="bg-transparent outline-none text-sm text-white placeholder-maroon-400 w-full"
+                            oninput="handleSearch(this.value)" onfocus="handleSearch(this.value)">
+                    </div>
+                    <div id="search-dropdown" class="search-dropdown absolute top-full left-0 right-0 mt-2 bg-maroon-950 border border-maroon-800/50 rounded-xl overflow-hidden shadow-2xl">
+                    </div>
+                </div>
+
+                <!-- Cart Button -->
+                <button onclick="toggleCart()" class="relative p-2 rounded-lg bg-maroon-900/50 hover:bg-maroon-800 transition group">
+                    <i data-lucide="shopping-cart" class="w-5 h-5 text-gold group-hover:scale-110 transition-transform"></i>
+                    <span id="cart-count" class="cart-badge absolute -top-1 -right-1 bg-gold text-maroon-950 text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Hero Welcome Section -->
+        <section id="beranda" class="leopard-section min-h-[85vh] md:min-h-screen flex items-center justify-center relative">
+            <canvas id="leopard-canvas" class="leopard-canvas"></canvas>
+            <div class="leopard-overlay"></div>
+            <div id="hero-content" class="hero-float relative z-10 text-center px-4 md:px-6 max-w-3xl mx-auto">
+                <div class="mb-5">
+                    <span class="inline-block px-3 py-1 md:px-4 md:py-1.5 border border-gold/40 rounded-full text-gold text-[10px] md:text-xs tracking-widest uppercase mb-4 md:mb-6">Elegant Fashion Accessories</span>
+                </div>
+                <h1 class="font-display text-4xl md:text-6xl lg:text-7xl font-bold gold-shimmer mb-5 leading-tight">
+                    Somethingdays
+                </h1>
+                <div class="w-16 md:w-24 h-0.5 bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mb-6 md:mb-8"></div>
+                <p class="welcome-text text-base md:text-lg lg:text-xl text-gray-200 leading-relaxed font-light mb-8 max-w-2xl mx-auto">
+                    Selamat datang di Somethingdays ✨. Temukan sentuhan kemewahan dalam setiap detail penampilan Anda. Kami hadir untuk menghadirkan berbagai koleksi elegan yang dirancang khusus untuk menyempurnakan pesona dan gaya unik Anda. Mari temukan kilau terbaikmu bersama kami!
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <a href="#katalog" class="px-6 py-2.5 md:px-8 md:py-3.5 bg-gradient-to-r from-gold-dark via-gold to-gold-light text-maroon-950 font-semibold rounded-full hover:shadow-lg hover:shadow-gold/20 transition-all transform hover:scale-105 text-sm md:text-base">
+                        Lihat Katalog
+                    </a>
+                    <a href="#pemesanan" class="px-6 py-2.5 md:px-8 md:py-3.5 border-2 border-gold/50 text-gold rounded-full hover:bg-gold/10 transition-all transform hover:scale-105 text-sm md:text-base">
+                        Pesan Sekarang
+                    </a>
+                </div>
+            </div>
+            <!-- Scroll indicator -->
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 animate-bounce">
+                <i data-lucide="chevron-down" class="w-6 h-6 text-gold/60"></i>
+            </div>
+        </section>
+
+        <!-- Hero Banner / Recommendations -->
+        <section id="rekomendasi" class="section-animate py-12 md:py-20 px-4 lg:px-8 bg-gradient-to-b from-black via-maroon-950 to-black">
+            <div class="text-center mb-12">
+                <span class="text-gold text-sm tracking-widest uppercase">Pilihan Terbaik</span>
+                <h2 class="font-display text-3xl md:text-4xl font-bold mt-2 text-white">Rekomendasi Produk</h2>
+                <div class="w-16 h-0.5 bg-gold mx-auto mt-4"></div>
+            </div>
+            <div class="relative max-w-5xl mx-auto">
+                <!-- Carousel -->
+                <div class="overflow-hidden rounded-2xl">
+                    <div id="carousel-track" class="carousel-track flex">
+                        <!-- Slides will be rendered by JS -->
+                    </div>
+                </div>
+                <!-- Navigation Buttons -->
+                <button onclick="prevSlide()" class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 md:-translate-x-5 z-10 w-10 h-10 md:w-12 md:h-12 bg-gold/90 text-maroon-950 rounded-full flex items-center justify-center hover:bg-gold transition shadow-lg">
+                    <i data-lucide="chevron-left" class="w-5 h-5 md:w-6 md:h-6"></i>
+                </button>
+                <button onclick="nextSlide()" class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 md:translate-x-5 z-10 w-10 h-10 md:w-12 md:h-12 bg-gold/90 text-maroon-950 rounded-full flex items-center justify-center hover:bg-gold transition shadow-lg">
+                    <i data-lucide="chevron-right" class="w-5 h-5 md:w-6 md:h-6"></i>
+                </button>
+                <!-- Dots -->
+                <div id="carousel-dots" class="flex justify-center gap-2 mt-6"></div>
+            </div>
+        </section>
+
+        <!-- Product Catalog -->
+        <section id="katalog" class="section-animate py-12 md:py-20 px-4 lg:px-8 bg-gradient-to-b from-black via-maroon-950/50 to-black relative">
+            <div class="text-center mb-16">
+                <span class="text-gold text-sm tracking-widest uppercase">Koleksi Kami</span>
+                <h2 class="font-display text-3xl md:text-4xl font-bold mt-2 text-white">Katalog Produk</h2>
+                <div class="w-16 h-0.5 bg-gold mx-auto mt-4"></div>
+                <p class="text-gray-400 mt-4 max-w-lg mx-auto">Temukan aksesori fashion elegan yang sempurna untuk menunjang gaya unikmu</p>
+            </div>
+            <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 max-w-5xl mx-auto">
+                <!-- Products rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Order Form -->
+        <section id="pemesanan" class="section-animate py-12 md:py-20 px-4 lg:px-8 bg-gradient-to-b from-black to-maroon-950">
+            <div class="text-center mb-12">
+                <span class="text-gold text-sm tracking-widest uppercase">Formulir</span>
+                <h2 class="font-display text-3xl md:text-4xl font-bold mt-2 text-white">Pemesanan</h2>
+                <div class="w-16 h-0.5 bg-gold mx-auto mt-4"></div>
+            </div>
+            <div class="max-w-3xl mx-auto">
+                <form id="order-form" class="space-y-6" onsubmit="return false;">
+                    <!-- Personal Info -->
+                    <div class="bg-maroon-950/60 border border-maroon-800/40 rounded-2xl p-6 space-y-4">
+                        <h3 class="font-display text-xl font-semibold text-gold flex items-center gap-2">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                            Data Pemesan
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-sm text-gray-300 mb-1 block">Nama Lengkap *</label>
+                                <input type="text" id="form-name" required placeholder="Masukkan nama lengkap" 
+                                    class="w-full bg-black/40 border border-maroon-800/50 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:border-gold/50 focus:outline-none transition">
+                            </div>
+                            <div>
+                                <label class="text-sm text-gray-300 mb-1 block">No. Handphone *</label>
+                                <input type="tel" id="form-phone" required placeholder="Contoh: 08123456789" 
+                                    class="w-full bg-black/40 border border-maroon-800/50 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:border-gold/50 focus:outline-none transition">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-300 mb-1 block">Username Instagram</label>
+                            <input type="text" id="form-instagram" placeholder="@username" 
+                                class="w-full bg-black/40 border border-maroon-800/50 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:border-gold/50 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-300 mb-1 block">Alamat Lengkap *</label>
+                            <textarea id="form-address" required rows="3" placeholder="Masukkan alamat lengkap untuk pengiriman" 
+                                class="w-full bg-black/40 border border-maroon-800/50 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:border-gold/50 focus:outline-none transition resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Cart Items Summary -->
+                    <div class="bg-maroon-950/60 border border-maroon-800/40 rounded-2xl p-6">
+                        <h3 class="font-display text-xl font-semibold text-gold flex items-center gap-2 mb-4">
+                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                            Produk yang Dipesan
+                        </h3>
+                        <div id="form-cart-items" class="space-y-3">
+                            <p class="text-gray-500 text-center py-4">Belum ada produk di keranjang. Silakan pilih produk dari <a href="#katalog" class="text-gold hover:underline">katalog</a>.</p>
+                        </div>
+                        <div id="form-cart-total" class="hidden border-t border-maroon-800/30 mt-4 pt-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-300 font-medium">Total</span>
+                                <span id="form-total-price" class="text-gold font-bold text-lg">Rp 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="bg-maroon-950/60 border border-maroon-800/40 rounded-2xl p-6">
+                        <h3 class="font-display text-xl font-semibold text-gold flex items-center gap-2 mb-4">
+                            <i data-lucide="credit-card" class="w-5 h-5"></i>
+                            Metode Pembayaran
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="payment-options">
+                            <!-- Cash -->
+                            <div class="payment-option flex flex-col items-center gap-2 p-3 border border-maroon-800/40 rounded-xl bg-black/30" onclick="selectPayment('cash')">
+                                <div class="w-10 h-10 rounded-full bg-green-600 flex items-center justify-center">
+                                    <span class="text-white text-lg">💵</span>
+                                </div>
+                                <span class="text-xs text-gray-300 text-center">Cash</span>
+                            </div>
+                            <!-- QRIS -->
+                            <div class="payment-option flex flex-col items-center gap-2 p-3 border border-maroon-800/40 rounded-xl bg-black/30" onclick="selectPayment('qris')">
+                                <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-xs text-white">QRIS</div>
+                                <span class="text-xs text-gray-300 text-center">QRIS</span>
+                            </div>
+                            <!-- BNI -->
+                            <div class="payment-option flex flex-col items-center gap-2 p-3 border border-maroon-800/40 rounded-xl bg-black/30" onclick="selectPayment('bni')">
+                                <div class="w-10 h-10 rounded-full bg-[#F15A22] flex items-center justify-center font-bold text-xs text-white">BNI</div>
+                                <span class="text-xs text-gray-300 text-center">Bank BNI</span>
+                            </div>
+                            <!-- BCA -->
+                            <div class="payment-option flex flex-col items-center gap-2 p-3 border border-maroon-800/40 rounded-xl bg-black/30" onclick="selectPayment('bca')">
+                                <div class="w-10 h-10 rounded-full bg-[#003D79] flex items-center justify-center font-bold text-xs text-white">BCA</div>
+                                <span class="text-xs text-gray-300 text-center">Bank BCA</span>
+                            </div>
+                            <!-- Seabank -->
+                            <div class="payment-option flex flex-col items-center gap-2 p-3 border border-maroon-800/40 rounded-xl bg-black/30" onclick="selectPayment('seabank')">
+                                <div class="w-10 h-10 rounded-full bg-[#00A6A6] flex items-center justify-center font-bold text-[10px] text-white leading-tight p-1">SEA<br>BANK</div>
+                                <span class="text-xs text-gray-300 text-center">Seabank</span>
+                            </div>
+                            <!-- DANA -->
+                            <div class="payment-option flex flex-col items-center gap-2 p-3 border border-maroon-800/40 rounded-xl bg-black/30" onclick="selectPayment('dana')">
+                                <div class="w-10 h-10 rounded-full bg-[#108EE0] flex items-center justify-center font-bold text-xs text-white">DANA</div>
+                                <span class="text-xs text-gray-300 text-center">E-Wallet DANA</span>
+                            </div>
+                            <!-- GOPAY -->
+                            <div class="payment-option flex flex-col items-center gap-2 p-3 border border-maroon-800/40 rounded-xl bg-black/30" onclick="selectPayment('gopay')">
+                                <div class="w-10 h-10 rounded-full bg-[#00AED6] flex items-center justify-center font-bold text-xs text-white">PAY</div>
+                                <span class="text-xs text-gray-300 text-center">E-Wallet GOPAY</span>
+                            </div>
+                            <!-- Transfer Bank Umum -->
+                            <div class="payment-option flex flex-col items-center gap-2 p-3 border border-maroon-800/40 rounded-xl bg-black/30" onclick="selectPayment('transfer')">
+                                <div class="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center">
+                                    <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+                                </div>
+                                <span class="text-xs text-gray-300 text-center">Transfer Bank</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Method -->
+                    <div class="bg-maroon-950/60 border border-maroon-800/40 rounded-2xl p-6">
+                        <h3 class="font-display text-xl font-semibold text-gold flex items-center gap-2 mb-4">
+                            <i data-lucide="truck" class="w-5 h-5"></i>
+                            Metode Pengiriman
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="shipping-option flex items-center gap-4 p-4 border border-maroon-800/40 rounded-xl bg-black/30" onclick="selectShipping('take')">
+                                <div class="w-12 h-12 rounded-full bg-maroon-800/50 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="store" class="w-6 h-6 text-gold"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-medium text-sm">Take the Product</h4>
+                                    <p class="text-gray-400 text-xs">Ambil produk langsung ke toko</p>
+                                </div>
+                            </div>
+                            <div class="shipping-option flex items-center gap-4 p-4 border border-maroon-800/40 rounded-xl bg-black/30" onclick="selectShipping('delivery')">
+                                <div class="w-12 h-12 rounded-full bg-maroon-800/50 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="truck" class="w-6 h-6 text-gold"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-medium text-sm">Delivery</h4>
+                                    <p class="text-gray-400 text-xs">Kurir antar ke alamat tujuan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="button" onclick="submitOrder()" 
+                        class="w-full py-4 bg-gradient-to-r from-gold-dark via-gold to-gold-light text-maroon-950 font-bold text-lg rounded-xl hover:shadow-lg hover:shadow-gold/30 transition-all transform hover:scale-[1.02] flex items-center justify-center gap-3">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                        Kirim Pesanan via WhatsApp
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="kontak" class="section-animate py-12 md:py-20 px-4 lg:px-8 bg-gradient-to-b from-maroon-950 to-black">
+            <div class="text-center mb-12">
+                <span class="text-gold text-sm tracking-widest uppercase">Hubungi Kami</span>
+                <h2 class="font-display text-3xl md:text-4xl font-bold mt-2 text-white">Kontak</h2>
+                <div class="w-16 h-0.5 bg-gold mx-auto mt-4"></div>
+            </div>
+            <div class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- WhatsApp -->
+                <a href="https://wa.me/6281460809441" target="_blank" 
+                    class="group bg-maroon-950/60 border border-maroon-800/40 rounded-2xl p-6 text-center hover:border-green-500/50 hover:bg-green-500/5 transition-all transform hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-full bg-green-600/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-green-600/30 transition">
+                        <i data-lucide="message-circle" class="w-7 h-7 text-green-500"></i>
+                    </div>
+                    <h3 class="text-white font-semibold text-sm">WhatsApp</h3>
+                    <p class="text-gold text-xs mt-1">081460809441</p>
+                </a>
+                <!-- Instagram -->
+                <a href="https://instagram.com/K.risnapurty" target="_blank" 
+                    class="group bg-maroon-950/60 border border-maroon-800/40 rounded-2xl p-6 text-center hover:border-pink-500/50 hover:bg-pink-500/5 transition-all transform hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-full bg-pink-600/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-pink-600/30 transition">
+                        <i data-lucide="instagram" class="w-7 h-7 text-pink-500"></i>
+                    </div>
+                    <h3 class="text-white font-semibold text-sm">Instagram</h3>
+                    <p class="text-gold text-xs mt-1">@K.risnapurty</p>
+                </a>
+                <!-- Email -->
+                <a href="mailto:krisnapurwaningtyas@gmail.com" 
+                    class="group bg-maroon-950/60 border border-maroon-800/40 rounded-2xl p-6 text-center hover:border-blue-500/50 hover:bg-blue-500/5 transition-all transform hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-full bg-blue-600/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600/30 transition">
+                        <i data-lucide="mail" class="w-7 h-7 text-blue-500"></i>
+                    </div>
+                    <h3 class="text-white font-semibold text-sm">Email</h3>
+                    <p class="text-gold text-xs mt-1 break-all">krisnapurwaningtyas@gmail.com</p>
+                </a>
+                <!-- Address -->
+                <div class="group bg-maroon-950/60 border border-maroon-800/40 rounded-2xl p-6 text-center hover:border-gold/50 hover:bg-gold/5 transition-all transform hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-full bg-gold/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-gold/30 transition">
+                        <i data-lucide="map-pin" class="w-7 h-7 text-gold"></i>
+                    </div>
+                    <h3 class="text-white font-semibold text-sm">Alamat Toko</h3>
+                    <p class="text-gold text-xs mt-1">Jl. Cihapit NO.06</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-black border-t border-maroon-800/30 py-8 px-4 lg:px-8">
+            <div class="max-w-6xl mx-auto text-center">
+                <h3 class="font-display text-2xl font-bold gold-shimmer mb-2">Somethingdays</h3>
+                <p class="text-gray-500 text-sm mb-4">Temukan kilau terbaikmu bersama kami ✨</p>
+                <div class="flex justify-center gap-4 mb-4">
+                    <a href="https://wa.me/6281460809441" target="_blank" class="w-9 h-9 rounded-full bg-maroon-900/50 flex items-center justify-center hover:bg-green-600/20 transition">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-green-500"></i>
+                    </a>
+                    <a href="https://instagram.com/K.risnapurty" target="_blank" class="w-9 h-9 rounded-full bg-maroon-900/50 flex items-center justify-center hover:bg-pink-600/20 transition">
+                        <i data-lucide="instagram" class="w-4 h-4 text-pink-500"></i>
+                    </a>
+                    <a href="mailto:krisnapurwaningtyas@gmail.com" class="w-9 h-9 rounded-full bg-maroon-900/50 flex items-center justify-center hover:bg-blue-600/20 transition">
+                        <i data-lucide="mail" class="w-4 h-4 text-blue-500"></i>
+                    </a>
+                </div>
+                <p class="text-gray-600 text-xs">© 2024 Somethingdays. All rights reserved.</p>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Cart Panel/Modal -->
+    <div id="cart-overlay" class="cart-overlay fixed inset-0 bg-black/60 z-50 hidden opacity-0" onclick="toggleCart()"></div>
+    <div id="cart-panel" class="cart-panel fixed top-0 right-0 h-full w-full max-w-md bg-gradient-to-b from-maroon-950 to-black border-l border-maroon-800/50 z-50 transform translate-x-full overflow-y-auto">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="font-display text-xl font-bold text-gold flex items-center gap-2">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    Keranjang
+                </h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="clearCart()" class="text-xs text-red-400 hover:text-red-300 transition flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Hapus Semua
+                    </button>
+                    <button onclick="toggleCart()" class="p-2 rounded-lg hover:bg-maroon-800/50 transition">
+                        <i data-lucide="x" class="w-5 h-5 text-gray-300"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="cart-items" class="space-y-4">
+                <!-- Cart items rendered by JS -->
+            </div>
+            <div id="cart-empty" class="text-center py-12">
+                <i data-lucide="shopping-bag" class="w-16 h-16 text-maroon-800 mx-auto mb-4"></i>
+                <p class="text-gray-500">Keranjang masih kosong</p>
+                <a href="#katalog" onclick="toggleCart()" class="inline-block mt-4 text-gold hover:underline text-sm">Lihat katalog →</a>
+            </div>
+            <div id="cart-footer" class="hidden border-t border-maroon-800/30 pt-4 mt-6">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-gray-300 font-medium">Total</span>
+                    <span id="cart-total" class="text-gold font-bold text-xl">Rp 0</span>
+                </div>
+                <a href="#pemesanan" onclick="toggleCart()" class="block w-full py-3 bg-gradient-to-r from-gold-dark via-gold to-gold-light text-maroon-950 font-semibold rounded-xl text-center hover:shadow-lg hover:shadow-gold/20 transition-all">
+                    Lanjut Pemesanan →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-[60] space-y-2"></div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // ============================================
+        // DATA
+        // ============================================
+        const products = [
+            {
+                id: 1,
+                name: 'Keychain Streetwear',
+                price: 15000,
+                category: 'keychain',
+                image: 'http://static.photos/minimal/320x240/10',
+                desc: 'Gantungan kunci streetwear elegan Handmade agar kau selalu terlihat'
+            },
+            {
+                id: 2,
+                name: 'Keychain Streetwear Plus Lonceng',
+                price: 17000,
+                category: 'keychain',
+                image: 'http://static.photos/abstract/320x240/20',
+                desc: 'Gantungan kunci dengan tambahan lonceng yang unik dan elegan Handmade agar kau selalu terdengar'
+            },
+            {
+                id: 3,
+                name: 'T-Shirt Polos',
+                price: 40000,
+                category: 'apparel',
+                image: 'http://static.photos/white/320x240/30',
+                desc: 'Kaos boxy polos premium yang membuatmu lebih sempurna'
+            },
+            {
+                id: 4,
+                name: 'Longsleeve Streetwear',
+                price: 100000,
+                category: 'apparel',
+                image: 'http://static.photos/black/320x240/40',
+                desc: 'Longsleeve streetwear eksklusif dengan desain yang bermakna dalam'
+            },
+            {
+                id: 5,
+                name: 'Slayer Motif',
+                price: 20000,
+                category: 'accessories',
+                image: 'http://static.photos/red/320x240/50',
+                desc: 'Slayer motif yang membebaskan ekspresimu melalui makna warna',
+                colors: ['Merah', 'Hitam', 'Putih']
+            },
+            {
+                id: 6,
+                name: 'Slayer Leopard',
+                price: 25000,
+                category: 'accessories',
+                image: 'http://static.photos/abstract/320x240/60',
+                desc: 'Slayer motif leopard yang elegan dan bold'
+            }
+        ];
+
+        const recommendedProducts = [4, 1, 6]; // Longsleeve, Keychain, Slayer Leopard
+
+        let cart = [];
+        let currentSlide = 0;
+        let selectedPayment = '';
+        let selectedShipping = '';
+
+        // ============================================
+        // LEOPARD PATTERN
+        // ============================================
+        function generateLeopardPattern() {
+            const canvas = document.getElementById('leopard-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            // Base color
+            ctx.fillStyle = '#4a1010';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Larger spots (rosettes)
+            const rng = (seed) => {
+                let x = Math.sin(seed) * 10000;
+                return x - Math.floor(x);
+            };
+
+            let seed = 42;
+            const nextRand = () => { seed++; return rng(seed); };
+
+            // Draw rosettes (ring patterns)
+            for (let i = 0; i < 80; i++) {
+                const x = nextRand() * canvas.width;
+                const y = nextRand() * canvas.height;
+                const sizeX = 12 + nextRand() * 18;
+                const sizeY = 10 + nextRand() * 14;
+                const angle = nextRand() * Math.PI;
+
+                // Outer ring
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, sizeX, sizeY, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(90, 25, 15, 0.7)';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.restore();
+
+                // Inner fill
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, sizeX * 0.55, sizeY * 0.55, 0, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(80, 20, 12, 0.5)';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Smaller spots
+            for (let i = 0; i < 60; i++) {
+                const x = nextRand() * canvas.width;
+                const y = nextRand() * canvas.height;
+                const size = 3 + nextRand() * 8;
+
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(100, 30, 15, 0.4)';
+                ctx.fill();
+            }
+
+            // Dark speckle dots
+            for (let i = 0; i < 100; i++) {
+                const x = nextRand() * canvas.width;
+                const y = nextRand() * canvas.height;
+                const size = 1 + nextRand() * 3;
+
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(30, 5, 5, 0.6)';
+                ctx.fill();
+            }
+        }
+
+        // ============================================
+        // RENDER FUNCTIONS
+        // ============================================
+        function formatPrice(price) {
+            return 'Rp ' + price.toLocaleString('id-ID');
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            if (!grid) return;
+
+            grid.innerHTML = products.map(product => `
+                <div id="product-${product.id}" class="product-card bg-gradient-to-b from-maroon-900/80 to-maroon-950 border border-maroon-800/40 p-3 md:p-5 flex flex-col items-center text-center relative overflow-hidden group">
+                    <!-- Discount Badge or Label -->
+                    ${product.id === 4 ? '<div class="absolute top-2 right-2 md:top-4 md:right-4 bg-gold text-maroon-950 text-[10px] md:text-xs font-bold px-1.5 py-0.5 md:px-2 md:py-1 rounded-full z-10">BEST</div>' : ''}
+                    ${product.id === 6 ? '<div class="absolute top-2 right-2 md:top-4 md:right-4 bg-red-600 text-white text-[10px] md:text-xs font-bold px-1.5 py-0.5 md:px-2 md:py-1 rounded-full z-10">HOT</div>' : ''}
+                    
+                    <div class="product-img-wrapper w-24 h-24 md:w-36 md:h-36 mx-auto mb-2 md:mb-4 flex-shrink-0 bg-maroon-900 aspect-square">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover" loading="lazy" onerror="this.src='http://static.photos/320x240/${product.id}'; this.onerror=null;">
+                    </div>
+                    <h3 class="font-display text-sm md:text-base font-semibold text-white mb-0.5 md:mb-1 leading-tight">${product.name}</h3>
+                    <p class="text-gray-400 text-[10px] md:text-xs mb-1 md:mb-2 line-clamp-2">${product.desc}</p>
+                    <p class="text-gold font-bold text-sm md:text-lg mb-2 md:mb-3">${formatPrice(product.price)}</p>
+                    
+                    ${product.colors ? `
+                        <div class="flex gap-1.5 md:gap-2 mb-2 md:mb-3">
+                            ${product.colors.map((color, i) => {
+                                const colorMap = {'Merah': '#DC2626', 'Hitam': '#1f1f1f', 'Putih': '#F5F5F5'};
+                                return `<button onclick="selectColor(${product.id}, ${i}, this)" 
+                                    class="color-swatch w-5 h-5 md:w-7 md:h-7 rounded-full border-2 ${i === 0 ? 'border-gold selected' : 'border-gray-600'}" 
+                                    style="background-color: ${colorMap[color]}" 
+                                    title="${color}" data-color-index="${i}"></button>`;
+                            }).join('')}
+                        </div>
+                    ` : ''}
+                    
+                    <button onclick="addToCart(${product.id})" 
+                        class="w-full py-1.5 md:py-2.5 bg-gradient-to-r from-gold-dark via-gold to-gold-light text-maroon-950 font-semibold rounded-lg md:rounded-full hover:shadow-lg hover:shadow-gold/20 transition-all transform hover:scale-105 flex items-center justify-center gap-1 md:gap-2 text-xs md:text-sm">
+                        <i data-lucide="plus" class="w-3 h-3 md:w-4 md:h-4"></i>
+                        Tambah
+                    </button>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderCarousel() {
+            const track = document.getElementById('carousel-track');
+            const dotsContainer = document.getElementById('carousel-dots');
+            if (!track || !dotsContainer) return;
+
+            const slideData = recommendedProducts.map(id => products.find(p => p.id === id));
+
+            track.innerHTML = slideData.map(product => `
+                <div class="w-full flex-shrink-0 px-2 md:px-4">
+                    <div class="reco-card bg-gradient-to-r from-maroon-900/80 to-maroon-950 border border-maroon-800/40 rounded-2xl overflow-hidden cursor-pointer flex flex-col md:flex-row"
+                         onclick="scrollToProduct(${product.id})">
+                        <div class="w-full md:w-1/2 h-48 md:h-auto overflow-hidden">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy">
+                        </div>
+                        <div class="w-full md:w-1/2 p-6 md:p-8 flex flex-col justify-center">
+                            <span class="text-gold text-xs tracking-widest uppercase mb-2">Rekomendasi</span>
+                            <h3 class="font-display text-2xl md:text-3xl font-bold text-white mb-2">${product.name}</h3>
+                            <p class="text-gray-400 text-sm mb-4">${product.desc}</p>
+                            <p class="text-gold font-bold text-2xl mb-4">${formatPrice(product.price)}</p>
+                            <span class="inline-flex items-center gap-2 text-gold/80 text-sm hover:text-gold transition">
+                                Lihat di katalog <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            dotsContainer.innerHTML = slideData.map((_, i) => `
+                <button onclick="goToSlide(${i})" class="w-3 h-3 rounded-full transition-all ${i === 0 ? 'bg-gold w-6' : 'bg-maroon-700 hover:bg-maroon-500'}" data-dot="${i}"></button>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartEmpty = document.getElementById('cart-empty');
+            const cartFooter = document.getElementById('cart-footer');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotalEl = document.getElementById('cart-total');
+            const formCartItems = document.getElementById('form-cart-items');
+            const formCartTotal = document.getElementById('form-cart-total');
+            const formTotalPrice = document.getElementById('form-total-price');
+
+            if (!cartItems) return;
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // Update cart badge
+            if (cartCount) {
+                cartCount.textContent = totalItems;
+                if (totalItems > 0) {
+                    cartCount.classList.remove('hidden');
+                } else {
+                    cartCount.classList.add('hidden');
+                }
+            }
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '';
+                cartEmpty.classList.remove('hidden');
+                cartFooter.classList.add('hidden');
+            } else {
+                cartEmpty.classList.add('hidden');
+                cartFooter.classList.remove('hidden');
+
+                cartItems.innerHTML = cart.map((item, index) => `
+                    <div class="flex items-center gap-3 bg-black/30 border border-maroon-800/30 rounded-xl p-3">
+                        <div class="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-maroon-900">
+                            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-white text-sm font-medium truncate">${item.name}</h4>
+                            ${item.color ? `<p class="text-xs text-gray-400">Warna: ${item.color}</p>` : ''}
+                            <p class="text-gold text-sm font-semibold">${formatPrice(item.price)}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="updateQuantity(${index}, -1)" class="w-7 h-7 rounded-full bg-maroon-800/50 hover:bg-maroon-700 flex items-center justify-center transition">
+                                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <span class="w-6 text-center text-sm font-bold">${item.quantity}</span>
+                            <button onclick="updateQuantity(${index}, 1)" class="w-7 h-7 rounded-full bg-maroon-800/50 hover:bg-maroon-700 flex items-center justify-center transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="p-1.5 hover:bg-red-500/20 rounded-lg transition">
+                            <i data-lucide="x" class="w-4 h-4 text-red-400"></i>
+                        </button>
+                    </div>
+                `).join('');
+
+                if (cartTotalEl) cartTotalEl.textContent = formatPrice(totalPrice);
+            }
+
+            // Update form cart items
+            if (formCartItems) {
+                if (cart.length === 0) {
+                    formCartItems.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada produk di keranjang. Silakan pilih produk dari <a href="#katalog" class="text-gold hover:underline">katalog</a>.</p>';
+                    formCartTotal.classList.add('hidden');
+                } else {
+                    formCartItems.innerHTML = cart.map((item, index) => `
+                        <div class="flex items-center justify-between bg-black/30 rounded-lg p-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg overflow-hidden bg-maroon-900 flex-shrink-0">
+                                    <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <p class="text-white text-sm">${item.name}${item.color ? ' (' + item.color + ')' : ''}</p>
+                                    <p class="text-gold text-xs">${formatPrice(item.price)} × ${item.quantity}</p>
+                                </div>
+                            </div>
+                            <p class="text-gold font-semibold text-sm">${formatPrice(item.price * item.quantity)}</p>
+                        </div>
+                    `).join('');
+                    formCartTotal.classList.remove('hidden');
+                    formTotalPrice.textContent = formatPrice(totalPrice);
+                }
+            }
+
+            lucide.createIcons();
+        }
+
+        // ============================================
+        // CART FUNCTIONS
+        // ============================================
+        let selectedColors = {}; // { productId: colorIndex }
+
+        function selectColor(productId, colorIndex, btn) {
+            selectedColors[productId] = colorIndex;
+            // Update visual
+            const swatches = btn.parentElement.querySelectorAll('.color-swatch');
+            swatches.forEach(s => {
+                s.classList.remove('selected', 'border-gold');
+                s.classList.add('border-gray-600');
+            });
+            btn.classList.add('selected', 'border-gold');
+            btn.classList.remove('border-gray-600');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const colorIndex = selectedColors[productId] || 0;
+            const colorName = product.colors ? product.colors[colorIndex] : null;
+
+            const existingIndex = cart.findIndex(item => 
+                item.id === productId && item.color === colorName
+            );
+
+            if (existingIndex >= 0) {
+                cart[existingIndex].quantity += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    quantity: 1,
+                    color: colorName
+                });
+            }
+
+            renderCart();
+            showToast(`${product.name} ditambahkan ke keranjang! 🛒`, 'success');
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function updateQuantity(index, delta) {
+            cart[index].quantity += delta;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            renderCart();
+            showToast('Keranjang dikosongkan', 'info');
+        }
+
+        function toggleCart() {
+            const overlay = document.getElementById('cart-overlay');
+            const panel = document.getElementById('cart-panel');
+            const isOpen = !panel.classList.contains('translate-x-full');
+
+            if (isOpen) {
+                panel.classList.add('translate-x-full');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            } else {
+                overlay.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    overlay.classList.remove('opacity-0');
+                    panel.classList.remove('translate-x-full');
+                });
+            }
+        }
+
+        // ============================================
+        // CAROUSEL
+        // ============================================
+        function nextSlide() {
+            const totalSlides = recommendedProducts.length;
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarousel();
+        }
+
+        function prevSlide() {
+            const totalSlides = recommendedProducts.length;
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateCarousel();
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateCarousel();
+        }
+
+        function updateCarousel() {
+            const track = document.getElementById('carousel-track');
+            if (!track) return;
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+            // Update dots
+            document.querySelectorAll('[data-dot]').forEach(dot => {
+                const i = parseInt(dot.getAttribute('data-dot'));
+                if (i === currentSlide) {
+                    dot.className = 'w-6 h-3 rounded-full transition-all bg-gold';
+                } else {
+                    dot.className = 'w-3 h-3 rounded-full transition-all bg-maroon-700 hover:bg-maroon-500';
+                }
+            });
+        }
+
+        // Auto slide
+        let autoSlideInterval;
+        function startAutoSlide() {
+            autoSlideInterval = setInterval(() => nextSlide(), 5000);
+        }
+        function stopAutoSlide() {
+            clearInterval(autoSlideInterval);
+        }
+
+        // ============================================
+        // SEARCH
+        // ============================================
+        function handleSearch(query) {
+            const dropdown = document.getElementById('search-dropdown');
+
+            if (!query.trim()) {
+                dropdown.classList.remove('active');
+                dropdown.innerHTML = '';
+                return;
+            }
+
+            const results = products.filter(p => 
+                p.name.toLowerCase().includes(query.toLowerCase()) ||
+                p.desc.toLowerCase().includes(query.toLowerCase()) ||
+                p.category.toLowerCase().includes(query.toLowerCase())
+            );
+
+            if (results.length > 0) {
+                dropdown.innerHTML = results.map(p => `
+                    <div onclick="searchSelectProduct(${p.id})" 
+                        class="flex items-center gap-3 px-4 py-3 hover:bg-maroon-800/50 cursor-pointer transition border-b border-maroon-800/20 last:border-0">
+                        <div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-maroon-900">
+                            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-white text-sm font-medium truncate">${p.name}</p>
+                            <p class="text-gold text-xs">${formatPrice(p.price)}</p>
+                        </div>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-gray-500 flex-shrink-0"></i>
+                    </div>
+                `).join('');
+                dropdown.classList.add('active');
+            } else {
+                dropdown.innerHTML = '<div class="px-4 py-6 text-center text-gray-500 text-sm">Produk tidak ditemukan</div>';
+                dropdown.classList.add('active');
+            }
+
+            lucide.createIcons();
+        }
+
+        function searchSelectProduct(productId) {
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-dropdown').classList.remove('active');
+            scrollToProduct(productId);
+        }
+
+        function scrollToProduct(productId) {
+            const el = document.getElementById('product-' + productId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                // Highlight effect
+                el.style.transition = 'box-shadow 0.3s ease';
+                el.style.boxShadow = '0 0 0 3px #D4AF37, 0 0 30px rgba(212,175,55,0.3)';
+                setTimeout(() => {
+                    el.style.boxShadow = '';
+                }, 2000);
+            }
+        }
+
+        // Close search dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            const container = document.getElementById('search-container');
+            const dropdown = document.getElementById('search-dropdown');
+            if (container && !container.contains(e.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        // ============================================
+        // PAYMENT & SHIPPING SELECTION
+        // ============================================
+        const paymentNames = {
+            'cash': 'Cash',
+            'qris': 'QRIS',
+            'bni': 'Transfer Bank BNI',
+            'bca': 'Transfer Bank BCA',
+            'seabank': 'Bank Seabank',
+            'dana': 'E-Wallet DANA',
+            'gopay': 'E-Wallet GOPAY',
+            'transfer': 'Transfer Bank Umum'
+        };
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+        }
+
+        function selectShipping(method) {
+            selectedShipping = method;
+            document.querySelectorAll('.shipping-option').forEach(el => el.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+        }
+
+        // ============================================
+        // ORDER SUBMISSION
+        // ============================================
+        function submitOrder() {
+            const name = document.getElementById('form-name').value.trim();
+            const phone = document.getElementById('form-phone').value.trim();
+            const instagram = document.getElementById('form-instagram').value.trim();
+            const address = document.getElementById('form-address').value.trim();
+
+            // Validate
+            if (!name) { showToast('Mohon isi nama lengkap!', 'error'); return; }
+            if (!phone) { showToast('Mohon isi nomor handphone!', 'error'); return; }
+            if (!address) { showToast('Mohon isi alamat!', 'error'); return; }
+            if (cart.length === 0) { showToast('Keranjang masih kosong! Pilih produk terlebih dahulu.', 'error'); return; }
+            if (!selectedPayment) { showToast('Mohon pilih metode pembayaran!', 'error'); return; }
+            if (!selectedShipping) { showToast('Mohon pilih metode pengiriman!', 'error'); return; }
+
+            const shippingName = selectedShipping === 'take' ? 'Take the Product (Ambil ke Toko)' : 'Delivery (Kurir ke Alamat)';
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // Build WhatsApp message
+            let message = `✨ *PESANAN BARU - SOMETHINGDAYS* ✨\n\n`;
+            message += `📋 *Detail Pemesan:*\n`;
+            message += `👤 Nama: ${name}\n`;
+            message += `📱 No. HP: ${phone}\n`;
+            if (instagram) message += `📷 Instagram: @${instagram.replace('@', '')}\n`;
+            message += `📍 Alamat: ${address}\n\n`;
+            message += `🛍️ *Produk yang Dipesan:*\n`;
+            cart.forEach((item, i) => {
+                message += `${i + 1}. ${item.name}${item.color ? ' (' + item.color + ')' : ''} × ${item.quantity} = ${formatPrice(item.price * item.quantity)}\n`;
+            });
+            message += `\n💰 *Total: ${formatPrice(total)}*\n\n`;
+            message += `💵 *Metode Pembayaran:* ${paymentNames[selectedPayment]}\n`;
+            message += `🚚 *Metode Pengiriman:* ${shippingName}\n\n`;
+            message += `---\nTerima kasih telah berbelanja di Somethingdays! ✨`;
+
+            const waUrl = `https://wa.me/6281460809441?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank');
+
+            showToast('Pesanan dikirim ke WhatsApp! 🎉', 'success');
+        }
+
+        // ============================================
+        // SIDEBAR
+        // ============================================
+        let sidebarOpen = false;
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            sidebarOpen = !sidebarOpen;
+
+            if (sidebarOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                requestAnimationFrame(() => overlay.classList.remove('opacity-0'));
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        // Close sidebar on link click (mobile)
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 1024) {
+                    sidebarOpen = true;
+                    toggleSidebar();
+                }
+            });
+        });
+
+        // ============================================
+        // TOAST
+        // ============================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-green-600',
+                error: 'bg-red-600',
+                info: 'bg-gold text-maroon-950'
+            };
+            toast.className = `toast ${colors[type] || colors.success} text-white px-5 py-3 rounded-xl shadow-lg font-medium text-sm flex items-center gap-2`;
+            toast.innerHTML = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 2500);
+        }
+
+        // ============================================
+        // SCROLL ANIMATIONS
+        // ============================================
+        function handleScrollAnimation() {
+            const hero = document.getElementById('beranda');
+            const heroContent = document.getElementById('hero-content');
+            if (hero && heroContent) {
+                const scrollY = window.scrollY;
+                const heroHeight = hero.offsetHeight;
+                if (scrollY < heroHeight) {
+                    const offset = scrollY * 0.2;
+                    heroContent.style.transform = `translateY(${offset}px)`;
+                    heroContent.style.opacity = Math.max(0, 1 - scrollY / (heroHeight * 0.6));
+                }
+            }
+        }
+
+        // Section entrance animation
+        function handleSectionAnimation() {
+            document.querySelectorAll('.section-animate').forEach(section => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.85) {
+                    section.classList.add('visible');
+                }
+            });
+        }
+
+        // Active sidebar link based on scroll
+        function updateActiveLink() {
+            const sections = ['beranda', 'rekomendasi', 'katalog', 'pemesanan', 'kontak'];
+            let current = '';
+
+            sections.forEach(id => {
+                const section = document.getElementById(id);
+                if (section) {
+                    const rect = section.getBoundingClientRect();
+                    if (rect.top <= window.innerHeight / 3) {
+                        current = id;
+                    }
+                }
+            });
+
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                const section = link.getAttribute('data-section');
+                if (section === current) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+
+        // ============================================
+        // INIT
+        // ============================================
+        function init() {
+            generateLeopardPattern();
+            renderProducts();
+            renderCarousel();
+            renderCart();
+            startAutoSlide();
+            lucide.createIcons();
+
+            window.addEventListener('scroll', () => {
+                handleScrollAnimation();
+                handleSectionAnimation();
+                updateActiveLink();
+            });
+
+            window.addEventListener('resize', () => {
+                generateLeopardPattern();
+            });
+
+            // Initial animation check
+            handleSectionAnimation();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
